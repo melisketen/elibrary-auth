@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="University E-Library Student Dashboard. Search and read expert-verified academic resources.">
+  <title>University E-Library - Student Dashboard</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Dashboard Styling -->
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  
+  <!-- 1. Header Navigation Bar -->
+  <header class="main-header">
+    <div class="header-container">
+      <!-- Logo Branding -->
+      <a href="#" class="logo-link">
+        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="logo-text">Athena</span>
+        <span class="logo-subtext">UniLibrary</span>
+      </a>
+      
+      <!-- Center Navigation Links -->
+      <nav class="nav-links">
+        <a href="#" class="nav-link active">Catalog</a>
+        <a href="#" class="nav-link">My Shelf</a>
+        <a href="#" class="nav-link">Help</a>
+      </nav>
+      
+      <!-- Right Profile Menu -->
+      <div class="profile-menu">
+        <button class="profile-btn" aria-label="User menu" id="profile-dropdown-btn">
+          <span class="profile-initials">AM</span>
+        </button>
+        <!-- Mock Log Out Link / Dropdown -->
+        <div class="profile-dropdown hidden" id="profile-dropdown">
+          <div class="dropdown-header">
+            <span class="student-name">Alex Morgan</span>
+            <span class="student-id">ID: 202610992</span>
+          </div>
+          <hr class="dropdown-divider">
+          <a href="index.html" class="dropdown-item logout-item">
+            <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+  
+  <main class="dashboard-content">
+    
+    <!-- 2. Hero Section (Advanced Search Focus) -->
+    <section class="hero-section">
+      <div class="hero-container">
+        <h1>Access AI-Generated, Expert-Verified Academic Books</h1>
+        <p class="hero-subtitle">Search over 2.5 million journals, articles, textbooks, and interactive lecture notes approved by your faculty.</p>
+        
+        <!-- Interactive Search Container -->
+        <div class="search-container">
+          <div class="search-bar-wrapper">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="search-input" placeholder="Search by book title, editor name, course code, or department..." autocomplete="off">
+            <button class="search-clear-btn hidden" id="search-clear" aria-label="Clear search">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Simulated Live Search Results Dropdown -->
+          <div class="search-dropdown hidden" id="search-dropdown-results">
+            <!-- Populated via Javascript -->
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 3. Quick Tag Filters (Categories) -->
+    <section class="filters-section">
+      <div class="section-container">
+        <h2 class="section-title">Filter by Faculty / Department</h2>
+        <div class="scroll-wrapper">
+          <div class="tag-filters-container" id="filters-container">
+            <button class="filter-pill active" data-department="All">All Departments</button>
+            <button class="filter-pill" data-department="Engineering">Engineering</button>
+            <button class="filter-pill" data-department="Medicine">Medicine</button>
+            <button class="filter-pill" data-department="Law">Law</button>
+            <button class="filter-pill" data-department="Arts">Arts</button>
+            <button class="filter-pill" data-department="Science">Science</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 4. "Continue Reading" Section -->
+    <section class="continue-reading-section">
+      <div class="section-container">
+        <h2 class="section-title">Continue Reading</h2>
+        <div class="recent-grid" id="recent-reading-container">
+          <!-- Dynamically populated or skeleton layout via JS -->
+        </div>
+      </div>
+    </section>
+    
+    <!-- 5. "Featured / Popular Books" Section -->
+    <section class="featured-books-section">
+      <div class="section-container">
+        <div class="section-header-row">
+          <h2 class="section-title">Popular Resources</h2>
+          <span class="results-counter" id="books-count">Showing 5 resources</span>
+        </div>
+        
+        <!-- Book grid container -->
+        <div class="books-grid" id="featured-books-container">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+    </section>
+    
+  </main>
+
+  <!-- Premium Book Details Modal Overlay -->
+  <div id="book-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close-btn" aria-label="Close modal">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="modal-body">
+        <div id="modal-book-cover" class="modal-cover"></div>
+        <div class="modal-info">
+          <div class="modal-badge-row">
+            <span id="modal-book-dept" class="badge badge-dept">Engineering</span>
+            <span id="modal-book-code" class="badge badge-code">CS101</span>
+          </div>
+          <h2 id="modal-book-title">Book Title</h2>
+          <p id="modal-book-editor">Editor: Prof. Dr. X</p>
+          <div class="modal-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Subject Area</span>
+              <span id="modal-book-area" class="meta-value">Computer Science</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Status</span>
+              <span id="modal-book-status" class="meta-value">Available</span>
+            </div>
+          </div>
+          <p class="modal-description">
+            This peer-reviewed university textbook is fully approved by faculty boards. It offers interactive slides, practice questions, and curated reading guides for this semester.
+          </p>
+          <div class="modal-actions">
+            <button id="modal-read-btn" class="modal-primary-btn">Start Reading</button>
+            <button id="modal-shelf-btn" class="modal-secondary-btn">Add to Shelf</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <p>&copy; 2026 Athena University E-Library. Developed with a Frontend-First Approach.</p>
+    </div>
+  </footer>
+  
+  <!-- Dashboard Logic -->
+  <script src="dashboard.js"></script>
+</body>
+</html>
