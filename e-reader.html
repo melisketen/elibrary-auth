@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Immersive, distraction-free E-Reader workspace with annotation, highlight, and sketching capability.">
+  <title>Athena E-Reader - Academic Workspace</title>
+  
+  <!-- Modern Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class', // Controlled manually via JS class 'dark' on html element
+      theme: {
+        extend: {
+          colors: {
+            brandNavy: {
+              DEFAULT: '#0f172a',
+              light: '#1e293b',
+              dark: '#020617',
+            },
+            brandSlate: {
+              DEFAULT: '#475569',
+              light: '#f8fafc',
+              border: '#e2e8f0',
+              hover: '#64748b',
+            },
+            brandIndigo: {
+              DEFAULT: '#4f46e5',
+              hover: '#4338ca',
+              light: '#e0e7ff',
+            },
+            sepia: {
+              bg: '#fbf0d9',
+              text: '#433422',
+              border: '#ecd4a2',
+              card: '#f4e5c3',
+              sidebar: '#eddcb4',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/css">
+    /* Distraction-free custom reader adjustments */
+    body {
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    /* Smooth collapse of sidebar and elements */
+    .sidebar-transition {
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Highlight class overlays */
+    .highlight-yellow {
+      background-color: rgba(254, 240, 138, 0.85); /* Tailwind yellow-200 */
+      border-bottom: 2px solid rgba(234, 179, 8, 0.6);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .highlight-blue {
+      background-color: rgba(191, 219, 254, 0.85); /* Tailwind blue-200 */
+      border-bottom: 2px solid rgba(59, 130, 246, 0.6);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .highlight-green {
+      background-color: rgba(187, 247, 208, 0.85); /* Tailwind green-200 */
+      border-bottom: 2px solid rgba(34, 197, 94, 0.6);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    
+    /* Hover effects when eraser is selected */
+    body[data-active-tool="eraser"] .highlight-yellow,
+    body[data-active-tool="eraser"] .highlight-blue,
+    body[data-active-tool="eraser"] .highlight-green {
+      background-color: rgba(252, 165, 165, 0.85); /* Tailwind red-300 */
+      border-bottom: 2px solid rgba(239, 68, 68, 0.8);
+      cursor: crosshair;
+    }
+
+    /* Selection control overrides when annotator tools are active */
+    body[data-active-tool="pen"] *::selection {
+      background: transparent;
+    }
+    
+    /* Dragging handle */
+    .note-drag-handle {
+      cursor: move;
+    }
+  </style>
+</head>
+<body class="bg-brandSlate-light text-brandNavy font-sans h-screen overflow-hidden flex flex-col" data-active-tool="pointer">
+  
+  <!-- 1. Top Control Bar (Fixed Header) -->
+  <header class="h-14 bg-white border-b border-brandSlate-border flex items-center justify-between px-4 z-40 shadow-sm dark:bg-brandNavy dark:border-slate-800 transition-colors duration-300" id="reader-header">
+    <!-- Left: Exit Page Link -->
+    <a href="#" class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-red-500 transition-colors py-2 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" id="exit-reader-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z" />
+      </svg>
+      Exit Reader
+    </a>
+    
+    <!-- Center: Title and Indicator -->
+    <div class="flex items-center gap-3">
+      <span class="text-sm font-semibold text-brandNavy max-w-[200px] sm:max-w-[320px] truncate dark:text-white" id="header-book-title">
+        Loading Book Title...
+      </span>
+      <span class="text-slate-300 dark:text-slate-700">|</span>
+      <span class="text-xs font-mono font-bold text-brandSlate dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded" id="header-page-indicator">
+        Page 1 of 5
+      </span>
+    </div>
+    
+    <!-- Right: Text settings, Theme switcher -->
+    <div class="flex items-center gap-4">
+      <!-- Font sizing controller -->
+      <div class="flex items-center border border-brandSlate-border dark:border-slate-700 rounded-lg overflow-hidden">
+        <button id="font-dec-btn" class="px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors dark:text-slate-400" title="Decrease font size">A-</button>
+        <div class="w-px h-4 bg-brandSlate-border dark:bg-slate-700"></div>
+        <button id="font-inc-btn" class="px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors dark:text-slate-400" title="Increase font size">A+</button>
+      </div>
+      
+      <!-- Sepia, Dark and Light mode toggler segment -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200/50 dark:border-slate-800">
+        <button id="theme-light-btn" class="text-[10px] font-bold uppercase tracking-wider py-1 px-2.5 rounded-md transition-all bg-white shadow-sm text-brandNavy dark:bg-transparent dark:text-slate-400" title="Light Theme">Light</button>
+        <button id="theme-sepia-btn" class="text-[10px] font-bold uppercase tracking-wider py-1 px-2.5 rounded-md transition-all text-slate-600 dark:text-slate-400 hover:text-sepia-text" title="Sepia Paper Theme">Sepia</button>
+        <button id="theme-dark-btn" class="text-[10px] font-bold uppercase tracking-wider py-1 px-2.5 rounded-md transition-all text-slate-600 dark:text-slate-400" title="Dark Mode Theme">Dark</button>
+      </div>
+    </div>
+  </header>
+  
+  <!-- 2. Main Workspace (Split Screen) -->
+  <div class="flex-grow flex relative w-full h-[calc(100vh-3.5rem)] overflow-hidden" id="workspace-container">
+    
+    <!-- Sidebar Toggle Floating Trigger (Collapsible Controller) -->
+    <button id="sidebar-toggle-btn" class="absolute left-[288px] top-4 bg-white dark:bg-brandNavy border border-brandSlate-border dark:border-slate-800 text-brandSlate dark:text-slate-400 w-7 h-10 rounded-r-xl flex items-center justify-center shadow-md hover:text-brandIndigo hover:bg-slate-50 z-30 sidebar-transition" aria-label="Toggle sidebar panel">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transform rotate-180" id="sidebar-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+
+    <!-- Left Sidebar (Collapsible Pane) -->
+    <aside id="reader-sidebar" class="w-72 h-full bg-white border-r border-brandSlate-border flex flex-col z-20 flex-shrink-0 sidebar-transition relative dark:bg-slate-900 dark:border-slate-800">
+      <!-- Tabs Selector Headers -->
+      <div class="flex border-b border-brandSlate-border dark:border-slate-800 text-xs font-bold uppercase tracking-wider">
+        <button id="tab-toc-btn" class="flex-1 text-center py-3.5 border-b-2 border-brandIndigo text-brandIndigo dark:border-brandIndigo dark:text-brandIndigo">
+          Contents
+        </button>
+        <button id="tab-notes-btn" class="flex-1 text-center py-3.5 border-b-2 border-transparent text-slate-500 hover:text-brandIndigo dark:text-slate-400">
+          My Notes
+        </button>
+      </div>
+      
+      <!-- Panel Wrapper contents -->
+      <div class="flex-grow overflow-y-auto p-4" id="sidebar-panels-container">
+        
+        <!-- Tab Content: Table of Contents -->
+        <div id="panel-toc" class="space-y-4">
+          <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Book Chapters</h3>
+          <nav class="flex flex-col gap-1" id="toc-nav-container">
+            <!-- Populated dynamically with JS -->
+          </nav>
+        </div>
+        
+        <!-- Tab Content: My Notes -->
+        <div id="panel-notes" class="hidden space-y-4">
+          <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">My Book Annotations</h3>
+          <div class="flex flex-col gap-3" id="annotations-log-container">
+            <!-- Dynamically logged notes will populate here -->
+            <p class="text-xs text-slate-400 italic">No notes or highlights created on this book yet. Use the toolbar tools to mark up pages.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Center Canvas / Reading Workspace -->
+    <main class="flex-grow h-full overflow-y-auto relative flex flex-col justify-between items-center transition-colors duration-300" id="reading-viewport">
+      
+      <!-- Navigation controls: Previous Page (Floating Left) -->
+      <button id="prev-page-btn" class="fixed left-[304px] top-1/2 -translate-y-1/2 w-11 h-11 bg-white/70 hover:bg-white border border-brandSlate-border text-brandSlate rounded-full flex items-center justify-center shadow hover:shadow-md transition-all hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none z-30 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 sidebar-transition" aria-label="Previous page">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Center Reading Area (Extended wrapper layout to make margins fully interactive) -->
+      <div class="w-full flex-grow flex flex-col justify-start relative select-text" id="reading-content-container">
+        
+        <!-- Interactive Layout Layers Wrapper (Stretches 100% width of viewport) -->
+        <div class="relative w-full h-auto min-h-[500px]" id="canvas-overlay-wrapper">
+          <!-- Text Typography Canvas (Centered inside the full-width canvas) -->
+          <div id="reading-text-canvas" class="prose font-serif text-slate-800 leading-relaxed text-base select-text dark:text-slate-300 relative z-0 max-w-[700px] mx-auto px-6 py-12 md:py-16">
+            <!-- Chapter content injected here -->
+            Loading academic curriculum text...
+          </div>
+          
+          <!-- Drawing Free-Hand Canvas Layer -->
+          <canvas id="drawing-canvas" class="absolute top-0 left-0 w-full h-full pointer-events-none z-10 opacity-70"></canvas>
+          
+          <!-- Draggable Sticky Notes Container layer -->
+          <div id="sticky-notes-layer" class="absolute top-0 left-0 w-full h-full pointer-events-none z-20">
+            <!-- Draggable notes spawn here -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Navigation controls: Next Page (Floating Right) -->
+      <button id="next-page-btn" class="fixed right-6 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/70 hover:bg-white border border-brandSlate-border text-brandSlate rounded-full flex items-center justify-center shadow hover:shadow-md transition-all hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none z-30 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Next page">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      
+      <!-- Footer Page indicator bottom line (Small details) -->
+      <div class="w-full text-center py-4 text-xs font-mono text-slate-400 dark:text-slate-600 select-none">
+        Athena e-Reader Environment • Security Sandbox Enabled
+      </div>
+    </main>
+  </div>
+  
+  <!-- 3. Floating Annotation Toolbar -->
+  <div class="fixed bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-50 pointer-events-none">
+    
+    <!-- Active tool label toast -->
+    <div id="active-tool-banner" class="bg-brandNavy/80 backdrop-blur text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow opacity-0 transition-opacity pointer-events-auto">
+      Reading Mode
+    </div>
+
+    <div class="bg-white/90 dark:bg-slate-850/90 backdrop-blur-md border border-brandSlate-border dark:border-slate-800 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3.5 pointer-events-auto shadow-2xl relative" id="floating-pill-toolbar">
+      
+      <!-- Tool 1: Pointer Selector -->
+      <button id="tool-pointer" class="w-9 h-9 flex items-center justify-center rounded-xl bg-brandIndigo-light dark:bg-brandIndigo/25 text-brandIndigo hover:bg-brandIndigo-light hover:text-brandIndigo transition-all" title="Select & Read Text (Pointer Mode)">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+        </svg>
+      </button>
+      
+      <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+      
+      <!-- Tool 2: Highlighter (With Yellow, Blue, Green toggler popup trigger) -->
+      <div class="relative group/hl">
+        <button id="tool-highlighter" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brandIndigo dark:text-slate-400 dark:hover:bg-slate-800 transition-all" title="Highlighter Tool">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          <!-- Current highlighting color dot indicator -->
+          <span class="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-yellow-400 border border-white" id="hl-color-dot"></span>
+        </button>
+        
+        <!-- Highlighter Submenu -->
+        <div id="hl-submenu" class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-lg flex items-center gap-1.5 shadow-lg z-50">
+          <button class="w-5 h-5 rounded-full bg-yellow-300 border border-slate-300 cursor-pointer hl-color-select" data-hl-color="yellow" title="Yellow Highlight"></button>
+          <button class="w-5 h-5 rounded-full bg-blue-300 border border-slate-300 cursor-pointer hl-color-select" data-hl-color="blue" title="Blue Highlight"></button>
+          <button class="w-5 h-5 rounded-full bg-green-300 border border-slate-300 cursor-pointer hl-color-select" data-hl-color="green" title="Green Highlight"></button>
+        </div>
+      </div>
+      
+      <!-- Tool 3: Drawing Pen (With ink selectors) -->
+      <div class="relative group/pen">
+        <button id="tool-pen" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brandIndigo dark:text-slate-400 dark:hover:bg-slate-800 transition-all" title="Free-hand Sketching Tool">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L3.5 19.5A1.5 1.5 0 005 21l12.464-12.464L15.232 5.232z" />
+          </svg>
+          <span class="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-red-500 border border-white" id="pen-color-dot"></span>
+        </button>
+        
+        <!-- Pen Submenu -->
+        <div id="pen-submenu" class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-lg flex items-center gap-1.5 shadow-lg z-50">
+          <button class="w-5 h-5 rounded-full bg-red-500 border border-slate-300 cursor-pointer pen-color-select" data-pen-color="red" title="Red Ink"></button>
+          <button class="w-5 h-5 rounded-full bg-blue-600 border border-slate-300 cursor-pointer pen-color-select" data-pen-color="blue" title="Blue Ink"></button>
+          <button class="w-5 h-5 rounded-full bg-black border border-slate-300 cursor-pointer pen-color-select" data-pen-color="black" title="Black Ink"></button>
+        </div>
+      </div>
+      
+      <!-- Tool 4: Add Sticky Note -->
+      <button id="tool-sticky" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brandIndigo dark:text-slate-400 dark:hover:bg-slate-800 transition-all" title="Drop Sticky Post-it Note">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+        </svg>
+      </button>
+      
+      <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+      
+      <!-- Tool 5: Eraser -->
+      <button id="tool-eraser" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-slate-400 dark:hover:bg-slate-800 transition-all" title="Eraser Tool (Remove Annotation)">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 21L2.7 16.7c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
+          <path d="M22 21H7" />
+          <path d="M5 11l9 9" />
+        </svg>
+      </button>
+      
+      <!-- Tool 6: Clear Canvas drawings -->
+      <button id="tool-clear" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-red-600 dark:hover:bg-slate-800 transition-all" title="Clear All Drawings On Page">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Link script -->
+  <script src="e-reader.js"></script>
+</body>
+</html>

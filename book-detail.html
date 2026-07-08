@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="View comprehensive academic details, tags, and table of contents for Athena eLibrary resources.">
+  <title>University E-Library - Book Details</title>
+  
+  <!-- Modern Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandNavy: {
+              DEFAULT: '#0f172a',
+              light: '#1e293b',
+              dark: '#020617',
+            },
+            brandSlate: {
+              DEFAULT: '#475569',
+              light: '#f8fafc',
+              border: '#e2e8f0',
+              hover: '#64748b',
+            },
+            brandIndigo: {
+              DEFAULT: '#4f46e5',
+              hover: '#4338ca',
+              light: '#e0e7ff',
+              pulse: '#c7d2fe',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            'custom-sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+            'custom-md': '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)',
+            'custom-lg': '0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
+            'cover-shadow': '0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 10px 10px -5px rgba(15, 23, 42, 0.1)'
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/css">
+    /* Extra animations & utility classes */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.5; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+    .pulse-effect {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+    /* Smooth transition for accordion dropdowns */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+    }
+    .accordion-content.open {
+      max-height: 1000px;
+      transition: max-height 0.5s cubic-bezier(1, 0, 1, 0);
+    }
+  </style>
+</head>
+<body class="bg-brandSlate-light text-brandNavy font-sans min-h-screen flex flex-col selection:bg-brandIndigo-light selection:text-brandIndigo">
+  
+  <!-- 1. Header Navigation Bar -->
+  <header class="bg-white border-b border-brandSlate-border sticky top-0 z-50 shadow-custom-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
+      <!-- Back to Dashboard -->
+      <a href="dashboard.html" class="flex items-center gap-2 text-sm font-semibold text-brandSlate hover:text-brandIndigo transition-colors group" id="back-dashboard-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Dashboard
+      </a>
+      
+      <!-- Logo Branding -->
+      <a href="dashboard.html" class="flex items-center gap-2 text-brandNavy font-bold text-lg select-none">
+        <svg class="w-6 h-6 text-brandIndigo" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="tracking-tight text-xl">Athena</span>
+        <span class="text-xs text-brandSlate bg-slate-100 px-1.5 py-0.5 rounded font-mono font-medium">UniLibrary</span>
+      </a>
+      
+      <!-- Right Profile Menu -->
+      <div class="relative">
+        <button class="w-8 h-8 rounded-full bg-brandIndigo text-white flex items-center justify-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-brandIndigo focus:ring-offset-2 hover:bg-brandIndigo-hover transition-colors" id="profile-dropdown-btn" aria-label="User profile menu">
+          AM
+        </button>
+        <!-- Profile Dropdown -->
+        <div class="hidden absolute right-0 mt-2.5 w-52 bg-white rounded-xl shadow-custom-lg border border-brandSlate-border py-1.5 z-50 transform origin-top-right transition-all" id="profile-dropdown">
+          <div class="px-4 py-2.5 border-b border-brandSlate-border">
+            <span class="block text-sm font-semibold text-brandNavy">Alex Morgan</span>
+            <span class="block text-xs text-brandSlate">ID: 202610992</span>
+          </div>
+          <a href="index.html" class="flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-slate-50 transition-colors font-medium">
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+  
+  <!-- Main Content Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-grow flex flex-col gap-10 md:gap-12">
+    
+    <!-- 2. Hero & Metadata Layout (Split-Screen on Desktop) -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-stretch" id="book-hero-section">
+      
+      <!-- Left Column (Book Preview Cover) -->
+      <div class="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col justify-center">
+        <div class="relative w-full max-w-[340px] mx-auto md:max-w-none aspect-[3/4.2] rounded-2xl p-8 flex flex-col justify-between text-white select-none overflow-hidden group shadow-cover-shadow hover:scale-[1.01] transition-transform duration-500 ease-out animate-fade-in" id="book-cover-bg">
+          <!-- Glassmorphism decorative grid lines for aesthetic excellence -->
+          <div class="absolute inset-0 bg-white/[0.03] pointer-events-none border border-white/10 rounded-2xl"></div>
+          <div class="absolute -top-20 -left-20 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute -bottom-20 -right-20 w-48 h-48 bg-black/20 rounded-full blur-xl pointer-events-none"></div>
+          
+          <!-- Cover Header -->
+          <div class="relative z-10 flex justify-between items-start">
+            <span class="text-[10px] font-bold tracking-[0.2em] text-white/70 uppercase">Athena Academy Press</span>
+            <!-- Icon Symbol representation -->
+            <span class="text-3xl filter drop-shadow-md transition-transform duration-700 group-hover:rotate-12" id="book-cover-icon">📚</span>
+          </div>
+          
+          <!-- Cover Title Area -->
+          <div class="relative z-10 my-auto flex flex-col gap-3">
+            <!-- Book Spine Visual Line -->
+            <div class="w-8 h-1 bg-white/40 rounded-full"></div>
+            <h2 class="font-serif text-2xl lg:text-3xl font-bold leading-tight tracking-tight drop-shadow-md text-white" id="book-cover-title">
+              Loading Book Title...
+            </h2>
+          </div>
+          
+          <!-- Cover Footer Badge -->
+          <div class="relative z-10">
+            <div class="flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-3 py-2 rounded-xl border border-white/20 shadow-sm text-xs font-semibold text-white/95">
+              <span class="flex h-2.5 w-2.5 relative">
+                <span class="pulse-effect absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              AI-Generated & Expert-Verified
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Right Column (Metadata & Details) -->
+      <div class="col-span-12 md:col-span-7 lg:col-span-8 flex flex-col justify-between py-2">
+        <div>
+          <!-- Unique Book ID & Verification Info -->
+          <div class="flex flex-wrap items-center gap-3.5 mb-4">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-brandNavy bg-slate-200/80 px-2.5 py-1 rounded-md" id="book-id-badge">
+              ID: BOOK-XXX
+            </span>
+            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md flex items-center gap-1 border border-emerald-100">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              Academic Grade Verified
+            </span>
+          </div>
+          
+          <!-- Book Title -->
+          <h1 class="text-3xl lg:text-4xl font-extrabold text-brandNavy-dark tracking-tight leading-tight mb-3" id="book-title">
+            Loading...
+          </h1>
+          
+          <!-- Editor Info -->
+          <p class="text-sm font-semibold text-brandSlate mb-4">
+            Edited by: 
+            <a href="#" class="text-brandIndigo hover:text-brandIndigo-hover hover:underline transition-all inline-flex items-center gap-0.5" id="professor-link">
+              Prof. Dr. Sarah Jenkins
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </p>
+          
+          <!-- Technical AI Metadata Box -->
+          <div class="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 bg-slate-200/50 border border-brandSlate-border rounded-xl text-xs font-mono text-brandNavy-light mb-6">
+            <span class="flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-brandIndigo" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+              Engine: <strong id="ai-engine">GPT-4o Academic Build</strong>
+            </span>
+            <span class="text-slate-300 hidden sm:inline">|</span>
+            <span class="flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-brandIndigo" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Verified: <strong id="ai-date">June 2026</strong>
+            </span>
+          </div>
+          
+          <!-- Tag Cloud -->
+          <div class="mb-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-brandSlate mb-2.5">Academic Tags</h3>
+            <div class="flex flex-wrap gap-2" id="tag-cloud-container">
+              <!-- Dynamically Populated -->
+            </div>
+          </div>
+          
+          <!-- Abstract / Summary -->
+          <div class="prose prose-slate max-w-none">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-brandSlate mb-2.5">Abstract & Learning Path</h3>
+            <p class="text-brandNavy-light text-base leading-relaxed font-light" id="book-abstract">
+              Loading book summary and curriculum details...
+            </p>
+          </div>
+        </div>
+        
+        <!-- 3. Call to Action (CTA) Block -->
+        <div class="mt-8 flex flex-col sm:flex-row gap-4 border-t border-brandSlate-border pt-6">
+          <button id="start-reading-btn" class="flex-1 bg-brandIndigo hover:bg-brandIndigo-hover text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all text-center flex items-center justify-center gap-2 group transform hover:-translate-y-0.5 active:translate-y-0 duration-150">
+            <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Start Reading
+          </button>
+          
+          <button id="favorite-btn" class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-brandNavy font-semibold py-3 px-6 rounded-xl border border-brandSlate-border shadow-sm hover:shadow transition-all group duration-200">
+            <svg id="favorite-icon" class="w-5 h-5 text-slate-400 group-hover:text-brandIndigo transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span id="favorite-text" class="text-sm">Save for Later</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 4. Interactive Table of Contents (Syllabus/Chapters) -->
+    <section class="bg-white border border-brandSlate-border rounded-2xl shadow-custom-md p-6 md:p-8" id="toc-section">
+      <div class="border-b border-brandSlate-border pb-4 mb-6">
+        <h2 class="text-xl font-extrabold text-brandNavy-dark tracking-tight">Table of Contents & Syllabus</h2>
+        <p class="text-xs text-brandSlate mt-1 font-medium">Click any chapter row to navigate directly to the E-Reader workspace or expand subsections.</p>
+      </div>
+      
+      <!-- Interactive Structured Chapter Accordion List -->
+      <div class="flex flex-col gap-3.5" id="chapters-accordion-container">
+        <!-- Dynamically Populated with JS -->
+      </div>
+    </section>
+  </main>
+  
+  <!-- Footer section for completeness -->
+  <footer class="bg-white border-t border-brandSlate-border py-6 mt-12 text-center text-xs text-brandSlate">
+    <div class="max-w-6xl mx-auto px-4">
+      <p>© 2026 Athena University e-Library Portal. All rights reserved. Managed by Department of Academic Technologies.</p>
+    </div>
+  </footer>
+
+  <!-- Link Page JavaScript -->
+  <script src="book-detail.js"></script>
+</body>
+</html>
